@@ -70,6 +70,14 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Inline-Background-Highlight für erkannte HSL-Ausdrücke
 	const decorationTypeMap: Map<string, vscode.TextEditorDecorationType> = new Map();
+	context.subscriptions.push({
+		dispose() {
+			for (const decoration of decorationTypeMap.values()) {
+				decoration.dispose();
+			}
+			decorationTypeMap.clear();
+		}
+	});
 
 	function updateDecorations(editor: vscode.TextEditor) {
 		if (!editor) { return; }
