@@ -17,10 +17,16 @@ Press F5 to launch the **Run Extension** debug configuration, which starts an Ex
 ## Test and review
 
 ```sh
+npm run test:unit
+```
+
+These headless tests compile and exercise the HSL parser and production extension activation using a mocked VS Code editor API. They check decoration colors and ranges, editor changes and cleanup; they do not render VS Code.
+
+```sh
 npm test
 ```
 
-The test script compiles and lints the project before running the VS Code Electron harness. On first run, it needs network access to download VS Code; Linux also needs a working desktop display or virtual X11 display. A standard headless shell alone is insufficient. The current integration suite is a scaffold smoke test, not coverage of the color calculation or the rendered editor. A build or lint pass is not equivalent to a VS Code extension test pass.
+The test script compiles and lints the project before running the VS Code Electron harness. On first run, it needs network access to download VS Code; Linux also needs a working desktop display or virtual X11 display. A standard headless shell alone is insufficient. The current integration suite is a scaffold smoke test, not coverage of the rendered editor. A build or lint pass is not equivalent to a VS Code extension test pass.
 
 For a real manual preview check, create a local CSS file containing:
 
@@ -40,7 +46,9 @@ The first expression should be highlighted green and the second blue. Change `--
 
 | Path | Purpose |
 | --- | --- |
-| `src/extension.ts` | Extension activation, expression evaluation and inline decorations |
+| `src/extension.ts` | Extension activation and inline decorations |
+| `src/hsl.ts` | HSL expression evaluation |
+| `tests/` | Headless parser and mocked editor API regression tests |
 | `src/test/extension.test.ts` | VS Code test suite |
 | `package.json`, `package-lock.json` | Extension metadata, build scripts and locked dependencies |
 | `tsconfig.json`, `eslint.config.mjs` | Compiler and lint configuration |
