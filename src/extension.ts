@@ -2,52 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
-// Hilfsfunktion: HSL-String parsen und berechnen
-function parseAndEvalHSL(expr: string, variables: Record<string, number> = {}): {r: number, g: number, b: number} | null {
-	console.log('[ColorCalc] parseAndEvalHSL input:', expr);
-	// Zwei Regex: mit calc(var(--seed) + X) und mit var(--seed)
-	const hslCalcRegex = /hsl\(calc\(var\((--[\w-]+)\)\s*([+\-*/])\s*(\d+)\),\s*(\d+)%?,\s*(\d+)%?\)/i;
-	const hslVarRegex = /hsl\(var\((--[\w-]+)\),\s*(\d+)%?,\s*(\d+)%?\)/i;
-	let match = hslCalcRegex.exec(expr);
-	if (match) {
-		const varName = match[1];
-		const op = match[2];
-		const opValue = parseFloat(match[3]);
-		const h = variables[varName] !== undefined ? variables[varName] : 0;
-		let hue = h;
-		switch (op) {
-			case '+': hue = h + opValue; break;
-			case '-': hue = h - opValue; break;
-			case '*': hue = h * opValue; break;
-			case '/': hue = h / opValue; break;
-		}
-		const s = parseFloat(match[4]);
-		const l = parseFloat(match[5]);
-		const rgb = hslToRgb(hue, s, l);
-		console.log(`[ColorCalc] Ergebnis für ${expr}:`, rgb);
-		return rgb;
-	}
-	match = hslVarRegex.exec(expr);
-	if (match) {
-		const varName = match[1];
-		const h = variables[varName] !== undefined ? variables[varName] : 0;
-		const s = parseFloat(match[2]);
-		const l = parseFloat(match[3]);
-		const rgb = hslToRgb(h, s, l);
-		console.log(`[ColorCalc] Ergebnis für ${expr}:`, rgb);
-		return rgb;
-	}
-	console.log('[ColorCalc] Kein Match für HSL-Ausdruck:', expr);
-	return null;
-	// HSL zu RGB
-	function hslToRgb(h: number, s: number, l: number) {
-		s /= 100; l /= 100;
-		const k = (n: number) => (n + h / 30) % 12;
-		const a = s * Math.min(l, 1 - l);
-		const f = (n: number) => l - a * Math.max(-1, Math.min(Math.min(k(n) - 3, 9 - k(n)), 1));
-		return { r: Math.round(255 * f(0)), g: Math.round(255 * f(8)), b: Math.round(255 * f(4)) };
-	}
-}
+import { parseAndEvalHSL } from './hsl';
 
 // DocumentColorProvider für HSL mit calc/var
 class HSLCalcColorProvider implements vscode.DocumentColorProvider {
@@ -117,7 +72,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const decorationTypeMap: Map<string, vscode.TextEditorDecorationType> = new Map();
 
 	function updateDecorations(editor: vscode.TextEditor) {
-		if (!editor) return;
+		if (!editor) { return; }
 		const text = editor.document.getText();
 		// Variablen extrahieren
 		const varRegex = /(--[\w-]+)\s*:\s*([\d.]+)/g;
@@ -141,7 +96,7 @@ export function activate(context: vscode.ExtensionContext) {
 				const brightness = (rgb.r * 299 + rgb.g * 587 + rgb.b * 114) / 1000;
 				const fgColor = brightness > 128 ? '#000' : '#fff';
 				const key = `${bgColor}|${fgColor}`;
-				if (!decos[key]) decos[key] = [];
+				if (!decos[key]) { decos[key] = []; }
 				decos[key].push({ range });
 			}
 		}
