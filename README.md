@@ -78,18 +78,18 @@ ColorCalc recognizes and evaluates two HSL syntax patterns:
 
 ### From VSIX File
 
-1. Download the latest `colorcalc-x.x.x.vsix` file
-2. Open VS Code
-3. Go to Extensions view (`Ctrl+Shift+X` or `Cmd+Shift+X`)
-4. Click the `...` menu at the top of the Extensions view
-5. Select "Install from VSIX..."
-6. Choose the downloaded `.vsix` file
+1. Download the [bundled ColorCalc 0.0.1 VSIX](colorcalc-0.0.1.vsix) from this repository.
+2. Open Visual Studio Code 1.103.0 or later.
+3. Go to Extensions (`Ctrl+Shift+X` or `Cmd+Shift+X`), open the `...` menu and choose **Install from VSIX…**.
+4. Select the downloaded file and open a CSS, SCSS or LESS document.
 
-### From Marketplace
+Alternatively, from a terminal in the folder containing the VSIX:
 
-*(Coming soon)*
+```sh
+code --install-extension colorcalc-0.0.1.vsix
+```
 
-Search for "ColorCalc" in the VS Code Extensions Marketplace and click Install.
+The bundled VSIX is the 0.0.1 build; changes to source code do not automatically update that package. Marketplace installation is not documented as available yet.
 
 ## How It Works
 
@@ -122,14 +122,15 @@ ColorCalc works out of the box with no configuration required. It automatically:
 
 - Detects CSS variable definitions in your current file
 - Updates color previews as you type
-- Adjusts to theme changes
+- Chooses black or white text based on the calculated background brightness
 
 ## Known Limitations
 
-- Only parses CSS variables defined in the current document
+- Only parses numeric CSS variables defined in the current document. Scope and cascade are not evaluated; when the same variable is defined more than once, the last matching definition is used.
 - Does not resolve `@import` or external stylesheets
 - Variables must be numeric values (hue in degrees)
-- Only supports HSL color format (not RGB, hex, or other formats)
+- Only supports the two comma-separated HSL patterns above, with optional single-operator arithmetic and whole-number operands, saturation and lightness. Modern space-separated HSL, nested calculations, variable fallbacks and alpha channels are not supported.
+- This is a lightweight inline preview, not a complete CSS parser or browser rendering engine.
 
 ## Requirements
 
@@ -148,11 +149,11 @@ Initial release of ColorCalc
 
 ## Contributing
 
-Found a bug or have a feature request? Please open an issue on the project repository.
+Found a bug or have a feature request? Please open an issue on the project repository. For setup instructions, a manual preview check and the current test limitations, see [Contributing](CONTRIBUTING.md).
 
 ## License
 
-Apache License 2.0
+[Apache License 2.0](LICENSE)
 
 ---
 
